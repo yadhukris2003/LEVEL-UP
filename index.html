@@ -1,0 +1,194 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LEVEL UP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b12;color:#f5f6fa;font-family:Arial,sans-serif}
+main{max-width:480px;margin:auto;padding:25px 20px;min-height:100vh}
+h1{font-size:38px;letter-spacing:4px;color:#62d9ff}
+h2{margin-top:12px}
+p{color:#aab5c8;line-height:1.5}
+.card{background:#121a29;border:1px solid #25364d;border-radius:15px;padding:20px;margin:16px 0}
+input,select{width:100%;padding:14px;margin:8px 0;background:#0b1220;color:white;border:1px solid #34445d;border-radius:9px;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:9px;background:#48cafa;color:#06111a;font-weight:bold;font-size:16px;margin-top:12px}
+.secondary{background:#26354a;color:white}
+.small{font-size:13px;color:#8da1ba}
+.stat{display:flex;justify-content:space-between;margin:13px 0}
+.bar{height:10px;background:#29364a;border-radius:20px;overflow:hidden}
+.fill{height:100%;width:0;background:#48cafa}
+.hidden{display:none}
+.quest{padding:14px;background:#0c1422;border-radius:10px;margin:10px 0}
+</style>
+</head>
+<body>
+<main>
+<section id="welcome">
+<h1>LEVEL UP</h1>
+<p>MAKE YOUR REAL LIFE YOUR GREATEST GAME.</p>
+<div class="card">
+<h2>YOUR JOURNEY STARTS HERE</h2>
+<p>Build strength. Complete quests. Earn XP. Become better every day.</p>
+<button onclick="show('register')">CREATE PLAYER ACCOUNT</button>
+<button class="secondary" onclick="show('login')">LOGIN</button>
+</div>
+</section>
+
+<section id="register" class="hidden">
+<h2>PLAYER REGISTRATION</h2>
+<p>Create your player profile.</p>
+<input id="regName" placeholder="Player name">
+<input id="regEmail" type="email" placeholder="Email address">
+<input id="regPassword" type="password" placeholder="Password (minimum 8 characters)">
+<button onclick="register()">CREATE ACCOUNT</button>
+<button class="secondary" onclick="show('welcome')">BACK</button>
+</section>
+
+<section id="login" class="hidden">
+<h2>PLAYER LOGIN</h2>
+<input id="loginEmail" type="email" placeholder="Email address">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="login()">LOGIN</button>
+<button class="secondary" onclick="show('welcome')">BACK</button>
+</section>
+
+<section id="assessment" class="hidden">
+<h2>PLAYER ASSESSMENT</h2>
+<p>Tell us about your fitness journey.</p>
+<label>Age</label>
+<input id="age" type="number" min="16" max="100" placeholder="Your age">
+<label>Height (cm)</label>
+<input id="height" type="number" placeholder="Height">
+<label>Weight (kg)</label>
+<input id="weight" type="number" placeholder="Weight">
+<label>Fitness experience</label>
+<select id="experience">
+<option value="Beginner">Beginner</option>
+<option value="Intermediate">Intermediate</option>
+<option value="Advanced">Advanced</option>
+</select>
+<label>Your main goal</label>
+<select id="goal">
+<option>General fitness</option>
+<option>Build strength</option>
+<option>Improve stamina</option>
+<option>Lose weight</option>
+<option>Build muscle</option>
+</select>
+<button onclick="finishAssessment()">COMPLETE AWAKENING</button>
+</section>
+
+<section id="dashboard" class="hidden">
+<h1>LEVEL UP</h1>
+<p id="welcomePlayer"></p>
+<div class="card">
+<p class="small">PLAYER RANK</p>
+<h2 id="rank">E-RANK</h2>
+<div class="stat"><span>LEVEL <b id="level">1</b></span><span><b id="xp">0</b> / 100 XP</span></div>
+<div class="bar"><div class="fill" id="xpbar"></div></div>
+</div>
+<div class="card">
+<h2>PLAYER STATS</h2>
+<div class="stat"><span>Strength</span><b>10</b></div>
+<div class="stat"><span>Stamina</span><b>10</b></div>
+<div class="stat"><span>Agility</span><b>10</b></div>
+<div class="stat"><span>Vitality</span><b>10</b></div>
+</div>
+<div class="card">
+<h2>DAILY QUESTS</h2>
+<p class="small">Choose a comfortable level. Stop if you feel pain or unwell.</p>
+<div class="quest">
+<b>Quest 01 — Move Your Body</b>
+<p>Walk or march comfortably for 5 minutes.</p>
+<button onclick="completeQuest(this,20)">COMPLETE +20 XP</button>
+</div>
+<div class="quest">
+<b>Quest 02 — Build Strength</b>
+<p>Try 5 comfortable chair squats, or choose a gentle alternative.</p>
+<button onclick="completeQuest(this,20)">COMPLETE +20 XP</button>
+</div>
+<div class="quest">
+<b>Quest 03 — Hydration</b>
+<p>Take a water break.</p>
+<button onclick="completeQuest(this,10)">COMPLETE +10 XP</button>
+</div>
+</div>
+<button class="secondary" onclick="logout()">LOG OUT</button>
+</section>
+</main>
+
+<script>
+function show(id){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+function register(){
+let name=document.getElementById('regName').value.trim();
+let email=document.getElementById('regEmail').value.trim().toLowerCase();
+let password=document.getElementById('regPassword').value;
+if(!name||!email||password.length<8){alert('Enter your name, a valid email and a password of at least 8 characters.');return;}
+let users=JSON.parse(localStorage.getItem('levelupUsers')||'{}');
+if(users[email]){alert('Account already exists. Please log in.');return;}
+users[email]={name,password,profile:null,xp:0};
+localStorage.setItem('levelupUsers',JSON.stringify(users));
+localStorage.setItem('levelupCurrent',email);
+show('assessment');
+}
+function login(){
+let email=document.getElementById('loginEmail').value.trim().toLowerCase();
+let password=document.getElementById('loginPassword').value;
+let users=JSON.parse(localStorage.getItem('levelupUsers')||'{}');
+if(!users[email]||users[email].password!==password){alert('Account not found or password incorrect.');return;}
+localStorage.setItem('levelupCurrent',email);
+show(users[email].profile?'dashboard':'assessment');
+if(users[email].profile)loadDashboard();
+}
+function finishAssessment(){
+let age=Number(document.getElementById('age').value);
+let height=Number(document.getElementById('height').value);
+let weight=Number(document.getElementById('weight').value);
+if(!age||!height||!weight||age<16||height<80||weight<20){alert('Please enter valid assessment details.');return;}
+let email=localStorage.getItem('levelupCurrent');
+let users=JSON.parse(localStorage.getItem('levelupUsers')||'{}');
+users[email].profile={
+age,height,weight,
+experience:document.getElementById('experience').value,
+goal:document.getElementById('goal').value
+};
+localStorage.setItem('levelupUsers',JSON.stringify(users));
+loadDashboard();
+show('dashboard');
+}
+function loadDashboard(){
+let email=localStorage.getItem('levelupCurrent');
+let users=JSON.parse(localStorage.getItem('levelupUsers')||'{}');
+let user=users[email];
+if(!user)return;
+document.getElementById('welcomePlayer').textContent='Welcome, '+user.name;
+document.getElementById('xp').textContent=user.xp;
+let level=Math.floor(user.xp/100)+1;
+document.getElementById('level').textContent=level;
+document.getElementById('xpbar').style.width=(user.xp%100)+'%';
+document.getElementById('rank').textContent=level>=20?'S-RANK':level>=10?'A-RANK':level>=5?'B-RANK':'E-RANK';
+}
+function completeQuest(button,amount){
+if(button.disabled)return;
+let email=localStorage.getItem('levelupCurrent');
+let users=JSON.parse(localStorage.getItem('levelupUsers')||'{}');
+if(!users[email])return;
+users[email].xp+=amount;
+localStorage.setItem('levelupUsers',JSON.stringify(users));
+button.disabled=true;
+button.textContent='QUEST COMPLETED';
+loadDashboard();
+}
+function logout(){
+localStorage.removeItem('levelupCurrent');
+show('welcome');
+}
+</script>
+</body>
+</html>
