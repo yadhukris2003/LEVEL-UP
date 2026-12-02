@@ -4,396 +4,540 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>LEVEL UP | Player System</title>
+<meta name="theme-color" content="#050914">
+<title>LEVEL UP — Player System</title>
 
 <style>
+:root{
+ --bg:#050914;
+ --panel:#0c1728;
+ --panel2:#101f34;
+ --blue:#42caff;
+ --blue2:#168bff;
+ --text:#eaf6ff;
+ --muted:#8ca9c3;
+ --border:#234563;
+ --gold:#f4cb70;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#050912;color:#edf7ff;font-family:Arial,sans-serif}
-main{max-width:480px;margin:auto;padding:22px 18px;min-height:100vh}
-h1{color:#66d5ff;letter-spacing:4px;font-size:34px}
-h2{letter-spacing:1px}
-p{color:#9bb4ca;line-height:1.5}
-.card{background:linear-gradient(145deg,#101e30,#09111e);border:1px solid #244968;border-radius:15px;padding:18px;margin:15px 0}
-input,select{width:100%;padding:13px;margin:8px 0;background:#081321;color:white;border:1px solid #31516e;border-radius:8px;font-size:15px}
-button{width:100%;padding:14px;border:1px solid #55caff;border-radius:8px;background:#123a59;color:#83dcff;font-weight:bold;margin-top:12px}
-button:disabled{opacity:.5}
-.secondary{background:#101b2b;border-color:#344c65;color:#b8d5e9}
-.hidden{display:none}
-.small{font-size:12px;color:#79a9c8}
-.stat{display:flex;justify-content:space-between;margin:12px 0}
-.bar{height:9px;background:#23364b;border-radius:20px;overflow:hidden}
-.fill{height:100%;background:#53caff}
-.quest{background:#091523;border:1px solid #203c55;border-radius:10px;padding:13px;margin:10px 0}
-.label{font-size:12px;color:#7fbfe4}
-.avatar-wrap{background:radial-gradient(ellipse at center,#123c60 0%,#081525 48%,#060b14 78%);border:1px solid #28628a;border-radius:14px;padding:12px;text-align:center;overflow:hidden}
-.avatar{width:100%;max-width:250px;height:290px;filter:drop-shadow(0 0 9px #259bff)}
-.aura{animation:pulse 2.5s infinite}
-@keyframes pulse{50%{opacity:.35;filter:drop-shadow(0 0 18px #39bfff)}}
-.weight-row{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid #203449;padding:9px 0;font-size:13px}
-.notice{font-size:11px;color:#829bb1}
+body{
+ margin:0;background:
+ radial-gradient(ellipse at 50% -15%,#12345b 0%,transparent 50%),
+ var(--bg);
+ color:var(--text);font-family:Arial,sans-serif;
+ min-height:100vh;
+}
+main{max-width:520px;margin:auto;padding:20px 16px 45px}
+.hidden{display:none!important}
+h1{font-size:34px;letter-spacing:5px;color:var(--blue);margin:10px 0}
+h2{font-size:21px;letter-spacing:1px}
+h3{font-size:15px;letter-spacing:1px}
+p{color:var(--muted);line-height:1.5}
+small,.small{font-size:11px;color:var(--muted)}
+button{
+ background:linear-gradient(110deg,#123c5d,#0c2945);
+ color:#9ce5ff;border:1px solid #3887b8;
+ border-radius:9px;padding:13px 15px;
+ font-weight:bold;letter-spacing:.5px;
+ cursor:pointer;font-size:13px;
+}
+button:active{transform:scale(.98)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{width:100%;margin-top:12px}
+.secondary{background:#101b2b;border-color:#344a62;color:#c4d9e9}
+.danger{border-color:#8d4654;color:#ff9eac;background:#29131e}
+input,select{
+ width:100%;padding:13px;margin:7px 0 13px;
+ background:#071321;color:white;border:1px solid #31516e;
+ border-radius:8px;font-size:15px;
+}
+label{font-size:12px;color:#9bc8e4}
+.card{
+ background:linear-gradient(145deg,#101f32,#091321);
+ border:1px solid var(--border);
+ border-radius:14px;padding:17px;margin:14px 0;
+ box-shadow:0 8px 24px #0005;
+}
+.logo{font-size:12px;letter-spacing:5px;color:#6bbde8}
+.tag{font-size:10px;letter-spacing:2px;color:#65cfff}
+.line{height:1px;background:#203b55;margin:14px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.stat{font-size:13px;margin:11px 0;color:#a9c2d7}
+.stat strong{color:white}
+.bar{height:8px;background:#24364a;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#167dff,#60dcff);transition:width .3s}
+.tabs{display:flex;gap:7px;overflow:auto;margin:15px 0}
+.tabs button{white-space:nowrap;flex:1;padding:10px 8px;font-size:11px}
+.quest{
+ background:#091727;border:1px solid #25445f;
+ padding:14px;border-radius:10px;margin:10px 0;
+}
+.quest p{font-size:12px;margin:7px 0}
+.quest button{width:100%;margin-top:9px}
+.badge{
+ display:inline-block;border:1px solid #4d718f;
+ border-radius:20px;padding:5px 9px;color:#9bdfff;
+ font-size:10px;margin:3px;
+}
+.gold{color:var(--gold)}
+.avatar-box{
+ position:relative;overflow:hidden;
+ background:
+ radial-gradient(ellipse at 50% 45%,#153d65 0%,#0a1c31 45%,#060d19 80%);
+ border:1px solid #2b6590;border-radius:14px;
+ min-height:330px;text-align:center;padding:10px;
+}
+.avatar-box:before{
+ content:"";position:absolute;inset:15% 10%;
+ border:1px solid #46bfff35;border-radius:50%;
+ box-shadow:0 0 35px #168bff20,inset 0 0 35px #168bff20;
+}
+.avatar-svg{height:290px;width:100%;max-width:260px;position:relative;z-index:1;
+ filter:drop-shadow(0 0 9px #219fff50)}
+.aura{
+ fill:none;stroke:#49caff;stroke-width:1.5;
+ stroke-dasharray:5 8;animation:rotate 15s linear infinite;
+ transform-origin:100px 150px;
+}
+@keyframes rotate{to{transform:rotate(360deg)}}
+.character-choice{display:flex;gap:10px}
+.character-choice button{flex:1}
+.character-choice button.selected{
+ background:#123e61;border:2px solid #63d7ff;
+ box-shadow:0 0 15px #168bff55;
+}
+.history{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #20364b;font-size:12px}
+.timer{font-size:38px;color:#73d7ff;text-align:center;margin:15px}
+.nav-title{font-size:12px;letter-spacing:2px;color:#78cfff}
 </style>
 </head>
 
 <body>
 <main>
 
+<!-- WELCOME -->
 <section id="welcome">
-<h1>LEVEL UP</h1>
-<p>YOUR REAL LIFE. YOUR GREATEST EVOLUTION.</p>
-<div class="card">
-<p class="label">SYSTEM INITIALIZATION</p>
-<h2>AWAKEN YOUR POTENTIAL</h2>
-<p>Your journey begins with one decision. Train your body, complete quests and evolve your character.</p>
-<button onclick="show('register')">BEGIN AWAKENING</button>
-<button class="secondary" onclick="show('login')">PLAYER LOGIN</button>
-</div>
+ <div class="logo">SYSTEM ONLINE</div>
+ <h1>LEVEL UP</h1>
+ <p>MAKE YOUR REAL LIFE YOUR GREATEST GAME.</p>
+ <div class="card">
+  <div class="tag">PLAYER AWAKENING PROTOCOL</div>
+  <h2>YOUR JOURNEY STARTS NOW.</h2>
+  <p>Train your body. Complete quests. Earn experience. Become stronger every day.</p>
+  <button class="primary" onclick="show('register')">CREATE PLAYER</button>
+  <button class="primary secondary" onclick="show('login')">PLAYER LOGIN</button>
+ </div>
+ <p class="small" style="text-align:center">VERSION 2.0 • FITNESS RPG SYSTEM</p>
 </section>
 
+<!-- REGISTRATION -->
 <section id="register" class="hidden">
-<h2>PLAYER REGISTRATION</h2>
-<p>Create your account.</p>
-<input id="regName" placeholder="Player name">
-<input id="regEmail" type="email" placeholder="Email address">
-<input id="regPassword" type="password" placeholder="Password">
-<button onclick="register()">CREATE PLAYER</button>
-<button class="secondary" onclick="show('welcome')">BACK</button>
+ <div class="tag">NEW PLAYER</div>
+ <h2>CREATE YOUR ACCOUNT</h2>
+ <div class="card">
+  <label>PLAYER NAME</label>
+  <input id="regName" placeholder="Enter your name">
+  <label>EMAIL</label>
+  <input id="regEmail" type="email" placeholder="Email address">
+  <label>PASSWORD (8 characters minimum)</label>
+  <input id="regPassword" type="password" placeholder="Create password">
+  <button class="primary" onclick="register()">CREATE ACCOUNT</button>
+  <button class="primary secondary" onclick="show('welcome')">BACK</button>
+ </div>
 </section>
 
+<!-- LOGIN -->
 <section id="login" class="hidden">
-<h2>PLAYER LOGIN</h2>
-<input id="loginEmail" type="email" placeholder="Email address">
-<input id="loginPassword" type="password" placeholder="Password">
-<button onclick="login()">LOGIN</button>
-<button class="secondary" onclick="show('welcome')">BACK</button>
+ <div class="tag">RETURNING PLAYER</div>
+ <h2>WELCOME BACK</h2>
+ <div class="card">
+  <label>EMAIL</label>
+  <input id="loginEmail" type="email" placeholder="Email address">
+  <label>PASSWORD</label>
+  <input id="loginPassword" type="password" placeholder="Password">
+  <button class="primary" onclick="login()">LOGIN</button>
+  <button class="primary secondary" onclick="show('welcome')">BACK</button>
+ </div>
 </section>
 
+<!-- ASSESSMENT -->
 <section id="assessment" class="hidden">
-<h2>PLAYER AWAKENING</h2>
-<p>We need a few details to create your character.</p>
-<label>Age</label>
-<input id="age" type="number" min="16" max="100" placeholder="Age">
-<label>Height in cm</label>
-<input id="height" type="number" placeholder="Height">
-<label>Starting weight in kg</label>
-<input id="weight" type="number" step="0.1" placeholder="Weight">
-<label>Initial body build</label>
-<select id="build">
-<option value="slim">Slim</option>
-<option value="average" selected>Average</option>
-<option value="strong">Broad / muscular</option>
-</select>
-<label>Fitness experience</label>
-<select id="experience">
-<option>Beginner</option>
-<option>Intermediate</option>
-<option>Advanced</option>
-</select>
-<label>Primary goal</label>
-<select id="goal">
-<option>General fitness</option>
-<option>Weight loss</option>
-<option>Build muscle</option>
-<option>Improve stamina</option>
-<option>Build strength</option>
-</select>
-<button onclick="finishAssessment()">COMPLETE AWAKENING</button>
+ <div class="tag">INITIAL PLAYER ASSESSMENT</div>
+ <h2>LET'S BUILD YOUR CHARACTER</h2>
+ <div class="card">
+  <label>AGE</label>
+  <input id="age" type="number" min="16" max="100" placeholder="Age">
+  <label>HEIGHT (CM)</label>
+  <input id="height" type="number" placeholder="Height in cm">
+  <label>STARTING WEIGHT (KG)</label>
+  <input id="weight" type="number" step=".1" placeholder="Weight in kg">
+
+  <div class="line"></div>
+  <label>CHOOSE YOUR AVATAR</label>
+  <div class="character-choice">
+   <button id="maleChoice" class="selected" onclick="selectCharacter('male')">♂ MALE</button>
+   <button id="femaleChoice" onclick="selectCharacter('female')">♀ FEMALE</button>
+  </div>
+
+  <label>BODY BUILD</label>
+  <select id="build">
+   <option value="slim">Slim</option>
+   <option value="average" selected>Average</option>
+   <option value="strong">Broad / muscular</option>
+  </select>
+  <label>FITNESS EXPERIENCE</label>
+  <select id="experience">
+   <option value="beginner">Beginner</option>
+   <option value="intermediate">Intermediate</option>
+   <option value="advanced">Advanced</option>
+  </select>
+  <label>MAIN FITNESS GOAL</label>
+  <select id="goal">
+   <option value="general">General fitness</option>
+   <option value="loss">Weight loss</option>
+   <option value="muscle">Build muscle</option>
+   <option value="stamina">Improve stamina</option>
+   <option value="strength">Build strength</option>
+  </select>
+  <button class="primary" onclick="finishAssessment()">COMPLETE AWAKENING</button>
+ </div>
 </section>
 
+<!-- DASHBOARD -->
 <section id="dashboard" class="hidden">
-<h1>LEVEL UP</h1>
-<p id="welcomePlayer"></p>
+ <div class="row">
+  <div>
+   <div class="logo">SYSTEM ONLINE</div>
+   <h1 style="font-size:27px">LEVEL UP</h1>
+  </div>
+  <div class="badge" id="rankBadge">E-RANK</div>
+ </div>
+ <p id="welcomePlayer"></p>
 
-<div class="card">
-<p class="label">PLAYER STATUS</p>
-<div class="stat"><b id="rank">E-RANK</b><b id="level">LEVEL 01</b></div>
-<div class="stat"><span>EXPERIENCE</span><span id="xp">0 / 100 XP</span></div>
-<div class="bar"><div class="fill" id="xpbar" style="width:0%"></div></div>
-</div>
+ <div class="card">
+  <div class="tag">PLAYER STATUS</div>
+  <div class="row">
+   <h2 id="levelText">LEVEL 01</h2>
+   <span class="gold" id="xpText">0 XP</span>
+  </div>
+  <div class="bar"><div class="fill" id="xpBar" style="width:0%"></div></div>
+  <p class="small" id="xpRemaining">100 XP to next level</p>
+  <div class="row">
+   <span class="small">CURRENT RANK</span>
+   <strong id="rankText">E-RANK</strong>
+  </div>
+ </div>
 
-<div class="card">
-<p class="label">YOUR CHARACTER</p>
-<div class="avatar-wrap">
-<svg class="avatar" viewBox="0 0 200 300" role="img" aria-label="Stylised anime human player avatar">
-<defs>
-<radialGradient id="auraGradient">
-<stop offset="0%" stop-color="#45c9ff" stop-opacity=".25"/>
-<stop offset="100%" stop-color="#168cff" stop-opacity="0"/>
-</radialGradient>
-<linearGradient id="skin" x2="1" y2="1">
-<stop stop-color="#f4c5a5"/>
-<stop offset="100%" stop-color="#b77b6a"/>
-</linearGradient>
-<linearGradient id="clothes" x2="1" y2="1">
-<stop stop-color="#234e79"/>
-<stop offset="100%" stop-color="#071a30"/>
-</linearGradient>
-</defs>
-<ellipse class="aura" cx="100" cy="145" rx="83" ry="135" fill="url(#auraGradient)"/>
-<ellipse id="auraRing" class="aura" cx="100" cy="148" rx="65" ry="120" fill="none" stroke="#37baff" stroke-width="1.5" opacity=".65"/>
-<g id="bodyShape">
-<path d="M78 190 L73 275 L94 275 L100 202 Z" fill="#101e31" stroke="#397db0"/>
-<path d="M102 202 L107 275 L128 275 L122 190 Z" fill="#101e31" stroke="#397db0"/>
-<path d="M72 270 L95 270 L99 284 L67 284 Z" fill="#172e48"/>
-<path d="M106 270 L129 270 L134 284 L102 284 Z" fill="#172e48"/>
-<path d="M76 103 Q57 115 55 165 L64 194 L76 188 L81 144 Z" fill="url(#skin)" stroke="#bd8d79"/>
-<path d="M124 103 Q143 115 145 165 L136 194 L124 188 L119 144 Z" fill="url(#skin)" stroke="#bd8d79"/>
-<path d="M78 91 L122 91 L138 115 L125 193 L75 193 L62 115 Z" fill="url(#clothes)" stroke="#4ba9e4" stroke-width="1.5"/>
-<path d="M89 96 L100 116 L111 96" fill="none" stroke="#78d9ff" stroke-width="2"/>
-<path d="M100 116 L100 183" stroke="#315c7d" stroke-width="1"/>
-<path d="M89 75 L111 75 L111 101 L89 101 Z" fill="url(#skin)"/>
-<ellipse cx="100" cy="52" rx="25" ry="31" fill="url(#skin)"/>
-<path d="M75 52 Q70 12 100 15 Q135 10 127 54 L119 38 L110 29 L105 47 L96 30 L88 48 L80 62 Z" fill="#101a29" stroke="#243f5a"/>
-<path d="M78 49 Q87 38 95 45 M105 44 Q114 36 122 47" stroke="#101a29" stroke-width="6" fill="none"/>
-<path d="M85 53 L96 54 M105 54 L116 53" stroke="#182b42" stroke-width="3"/>
-<path d="M91 64 Q100 69 109 64" stroke="#9c655e" fill="none"/>
-</g>
-</svg>
-<p class="label" id="avatarStage">STAGE 1 — AWAKENED</p>
-<p class="small" id="avatarDescription">Your evolution begins here.</p>
-</div>
-<div class="stat"><span>HEIGHT</span><b id="avatarHeight">-- cm</b></div>
-<div class="stat"><span>CURRENT WEIGHT</span><b id="avatarWeight">-- kg</b></div>
-<div class="stat"><span>STARTING WEIGHT</span><b id="startWeight">-- kg</b></div>
-<p class="notice">Avatar appearance is an approximate game visual, not an accurate body scan.</p>
-</div>
+ <div class="tabs">
+  <button onclick="showTab('homeTab')">PLAYER</button>
+  <button onclick="showTab('questsTab')">QUESTS</button>
+  <button onclick="showTab('workoutTab')">TRAINING</button>
+  <button onclick="showTab('progressTab')">PROGRESS</button>
+  <button onclick="showTab('settingsTab')">SETTINGS</button>
+ </div>
 
-<div class="card">
-<h2>PLAYER ATTRIBUTES</h2>
-<div class="stat"><span>STRENGTH</span><b>10</b></div>
-<div class="stat"><span>STAMINA</span><b>10</b></div>
-<div class="stat"><span>AGILITY</span><b>10</b></div>
-<div class="stat"><span>VITALITY</span><b>10</b></div>
-</div>
+ <!-- PLAYER TAB -->
+ <div id="homeTab">
+  <div class="card">
+   <div class="row">
+    <div>
+     <div class="tag">YOUR CHARACTER</div>
+     <h2 id="characterName">PLAYER AVATAR</h2>
+    </div>
+    <span class="badge" id="stageBadge">STAGE 1</span>
+   </div>
 
-<div class="card">
-<h2>BODY PROGRESSION</h2>
-<p>Update your weight when you want to record a new milestone.</p>
-<input id="newWeight" type="number" step="0.1" placeholder="Current weight in kg">
-<button onclick="updateWeight()">UPDATE PLAYER WEIGHT</button>
-<div id="weightHistory"></div>
-</div>
+   <div class="avatar-box">
+    <svg class="avatar-svg" viewBox="0 0 200 310" xmlns="http://www.w3.org/2000/svg">
+     <defs>
+      <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1">
+       <stop offset="0%" stop-color="#ffe0c4"/>
+       <stop offset="100%" stop-color="#b87969"/>
+      </linearGradient>
+      <linearGradient id="coat" x1="0" y1="0" x2="1" y2="1">
+       <stop offset="0%" stop-color="#345a86"/>
+       <stop offset="50%" stop-color="#111e35"/>
+       <stop offset="100%" stop-color="#050c19"/>
+      </linearGradient>
+      <linearGradient id="hair" x1="0" y1="0" x2="1" y2="1">
+       <stop offset="0%" stop-color="#26364d"/>
+       <stop offset="100%" stop-color="#050914"/>
+      </linearGradient>
+      <filter id="glow">
+       <feGaussianBlur stdDeviation="3" result="blur"/>
+       <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+     </defs>
 
-<div class="card">
-<h2>DAILY QUESTS</h2>
-<div class="quest">
-<b>QUEST 01 — MOVEMENT</b>
-<p>Walk or march comfortably for 5 minutes.</p>
-<button onclick="completeQuest(this,20)">COMPLETE +20 XP</button>
-</div>
-<div class="quest">
-<b>QUEST 02 — STRENGTH</b>
-<p>Try 5 comfortable chair squats, or a gentle alternative.</p>
-<button onclick="completeQuest(this,20)">COMPLETE +20 XP</button>
-</div>
-<div class="quest">
-<b>QUEST 03 — RECOVERY</b>
-<p>Take a water break and hydrate.</p>
-<button onclick="completeQuest(this,10)">COMPLETE +10 XP</button>
-</div>
-</div>
+     <ellipse cx="100" cy="150" rx="75" ry="139" fill="#158cff" opacity=".07"/>
+     <ellipse class="aura" cx="100" cy="150" rx="68" ry="130"/>
+     <ellipse cx="100" cy="287" rx="42" ry="7" fill="#35baff" opacity=".3"/>
 
-<button class="secondary" onclick="logout()">LOG OUT</button>
+     <g id="avatarBody">
+      <!-- legs -->
+      <path d="M78 188 L72 267 L67 282 L96 282 L99 205 Z" fill="#101b2c" stroke="#4d7192"/>
+      <path d="M102 205 L105 282 L134 282 L128 267 L122 188 Z" fill="#101b2c" stroke="#4d7192"/>
+      <path d="M69 275 L96 275 L99 290 L62 290 Z" fill="#091321" stroke="#456b8b"/>
+      <path d="M105 275 L132 275 L139 290 L102 290 Z" fill="#091321" stroke="#456b8b"/>
+      <path d="M78 230 L95 231 M106 231 L123 230" stroke="#4779a5" stroke-width="2"/>
+
+      <!-- arms -->
+      <path d="M72 99 Q58 103 53 139 L48 179 Q48 189 56 190 Q64 190 66 178 L80 130 Z" fill="url(#skin)" stroke="#a8756b"/>
+      <path d="M128 99 Q142 103 147 139 L152 179 Q152 189 144 190 Q136 190 134 178 L120 130 Z" fill="url(#skin)" stroke="#a8756b"/>
+      <path d="M50 176 L65 179 L62 193 Q54 199 48 190 Z" fill="#101c30"/>
+      <path d="M150 176 L135 179 L138 193 Q146 199 152 190 Z" fill="#101c30"/>
+
+      <!-- neck -->
+      <path d="M88 78 L112 78 L113 105 L87 105 Z" fill="url(#skin)"/>
+
+      <!-- outfit -->
+      <path d="M78 94 L90 87 L100 101 L110 87 L122 94 L139 119 L126 137 L130 203 L70 203 L74 137 L61 119 Z" fill="url(#coat)" stroke="#4caee7" stroke-width="1.4"/>
+      <path d="M90 88 L100 103 L110 88 L116 117 L100 135 L84 117 Z" fill="#081423" stroke="#5796c4"/>
+      <path d="M100 103 L100 194" stroke="#3475a3" stroke-width="2"/>
+      <path d="M77 145 L90 150 L85 183 L73 177 Z" fill="#0b1628" stroke="#315c80"/>
+      <path d="M123 145 L110 150 L115 183 L127 177 Z" fill="#0b1628" stroke="#315c80"/>
+      <path d="M86 198 L100 207 L114 198" fill="none" stroke="#65caff" stroke-width="2"/>
+      <path d="M70 123 L57 151 M130 123 L143 151" stroke="#69caff" stroke-width="2" opacity=".6"/>
+
+      <!-- face -->
+      <path d="M77 37 Q77 17 100 16 Q123 17 123 37 L120 69 Q117 89 100 92 Q83 89 80 69 Z" fill="url(#skin)" stroke="#b17b6c"/>
+
+      <!-- hair base -->
+      <path id="maleHair" d="M76 52 Q65 18 91 11 Q111 1 128 22 Q139 35 125 62 L120 43 L111 31 L105 51 L96 31 L88 51 L79 65 Z" fill="url(#hair)" stroke="#304c6b" stroke-width="1.5"/>
+      <path id="femaleHair" class="hidden" d="M77 47 Q68 12 100 12 Q135 11 127 48 L132 108 L119 145 L111 105 L116 55 L104 34 L96 52 L88 35 L80 64 L78 121 L66 143 L69 76 Z" fill="url(#hair)" stroke="#304c6b" stroke-width="1.5"/>
+
+      <!-- eyes -->
+      <path d="M83 55 Q90 49 96 55" stroke="#15263c" stroke-width="3" fill="none"/>
+      <path d="M104 55 Q111 49 117 55" stroke="#15263c" stroke-width="3" fill="none"/>
+      <ellipse cx="90" cy="58" rx="3" ry="2.5" fill="#172c49"/>
+      <ellipse cx="110" cy="58" rx="3" ry="2.5" fill="#172c49"/>
+      <path d="M98 61 L96 72 L102 72" fill="none" stroke="#a56d64"/>
+      <path d="M93 79 Q100 83 107 79" stroke="#8e5b59" fill="none"/>
+
+      <!-- evolution details -->
+      <path id="armorMark" d="M76 110 L67 126 L76 134 M124 110 L133 126 L124 134" stroke="#58caff" stroke-width="2" fill="none"/>
+      <path id="stageMark" d="M100 115 L104 124 L100 133 L96 124 Z" fill="#64dfff" filter="url(#glow)"/>
+     </g>
+    </svg>
+    <div class="tag" id="avatarStage">STAGE 1 — AWAKENED</div>
+    <p class="small" id="avatarMessage">Your evolution begins here.</p>
+   </div>
+
+   <div class="row stat"><span>HEIGHT</span><strong id="showHeight">-- cm</strong></div>
+   <div class="row stat"><span>CURRENT WEIGHT</span><strong id="showWeight">-- kg</strong></div>
+   <div class="row stat"><span>FITNESS GOAL</span><strong id="showGoal">--</strong></div>
+   <p class="small">Avatar body appearance is an approximate game effect, not a body scan. You control your character's appearance.</p>
+  </div>
+
+  <div class="card">
+   <div class="tag">PLAYER ATTRIBUTES</div>
+   <div class="stat row"><span>STRENGTH</span><strong id="strengthStat">10</strong></div>
+   <div class="stat row"><span>STAMINA</span><strong id="staminaStat">10</strong></div>
+   <div class="stat row"><span>AGILITY</span><strong id="agilityStat">10</strong></div>
+   <div class="stat row"><span>VITALITY</span><strong id="vitalityStat">10</strong></div>
+  </div>
+ </div>
+
+ <!-- QUEST TAB -->
+ <div id="questsTab" class="hidden">
+  <div class="card">
+   <div class="tag">DAILY MISSION</div>
+   <h2>YOUR DAILY QUESTS</h2>
+   <p id="questIntro">Missions will adapt to your fitness level.</p>
+   <div id="questList"></div>
+   <p class="small">Rest days are part of progress. You do not lose XP for taking a break.</p>
+  </div>
+ </div>
+
+ <!-- TRAINING TAB -->
+ <div id="workoutTab" class="hidden">
+  <div class="card">
+   <div class="tag">TRAINING SYSTEM</div>
+   <h2>EXERCISE TIMER</h2>
+   <p>Choose a duration and start your session.</p>
+   <select id="timerChoice">
+    <option value="30">30 seconds</option>
+    <option value="60">1 minute</option>
+    <option value="120">2 minutes</option>
+    <option value="300">5 minutes</option>
+   </select>
+   <div class="timer" id="timerDisplay">00:30</div>
+   <button class="primary" id="timerButton" onclick="startTimer()">START TIMER</button>
+   <button class="primary secondary" onclick="resetTimer()">RESET</button>
+  </div>
+
+  <div class="card">
+   <div class="tag">REPETITION COUNTER</div>
+   <h2>TRACK YOUR REPS</h2>
+   <div class="timer" id="repDisplay">0</div>
+   <div class="row">
+    <button style="flex:1" onclick="changeReps(-1)">− 1</button>
+    <button style="flex:1" onclick="changeReps(1)">+ 1 REP</button>
+   </div>
+   <button class="primary secondary" onclick="resetReps()">RESET COUNTER</button>
+  </div>
+ </div>
+
+ <!-- PROGRESS TAB -->
+ <div id="progressTab" class="hidden">
+  <div class="card">
+   <div class="tag">BODY PROGRESSION</div>
+   <h2>UPDATE YOUR WEIGHT</h2>
+   <p>Record your weight whenever you choose. Your character's visual changes are gradual and approximate.</p>
+   <label>CURRENT WEIGHT (KG)</label>
+   <input id="newWeight" type="number" step=".1" placeholder="Enter weight">
+   <button class="primary" onclick="updateWeight()">SAVE WEIGHT</button>
+   <div class="line"></div>
+   <h3>WEIGHT HISTORY</h3>
+   <div id="weightHistory"></div>
+  </div>
+  <div class="card">
+   <div class="tag">ACHIEVEMENTS</div>
+   <h2>UNLOCKED REWARDS</h2>
+   <div id="achievements"></div>
+  </div>
+ </div>
+
+ <!-- SETTINGS TAB -->
+ <div id="settingsTab" class="hidden">
+  <div class="card">
+   <div class="tag">PLAYER CUSTOMIZATION</div>
+   <h2>CHANGE YOUR AVATAR</h2>
+   <p>Choose your character at any time. Your XP and progress will remain unchanged.</p>
+   <div class="character-choice">
+    <button id="settingsMale" onclick="changeCharacter('male')">♂ MALE</button>
+    <button id="settingsFemale" onclick="changeCharacter('female')">♀ FEMALE</button>
+   </div>
+   <p class="small">Character selection changes the avatar design, not your fitness plan.</p>
+  </div>
+  <div class="card">
+   <div class="tag">PLAYER PROFILE</div>
+   <div id="profileDetails"></div>
+   <button class="primary secondary" onclick="editAssessment()">EDIT FITNESS PROFILE</button>
+  </div>
+  <button class="primary danger" onclick="logout()">LOG OUT</button>
+ </div>
+
 </section>
 
 </main>
 
 <script>
+/* BASIC NAVIGATION */
 function show(id){
-document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
-document.getElementById(id).classList.remove('hidden');
+ document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
 }
 
+function showTab(id){
+ ['homeTab','questsTab','workoutTab','progressTab','settingsTab'].forEach(t=>{
+  document.getElementById(t).classList.add('hidden');
+ });
+ document.getElementById(id).classList.remove('hidden');
+ if(id==='questsTab')renderQuests();
+ if(id==='progressTab')renderProgress();
+ if(id==='settingsTab')renderSettings();
+}
+
+/* STORAGE — KEEPING THE PREVIOUS PROTOTYPE KEYS */
 function getUsers(){
-try{
-return JSON.parse(localStorage.getItem('levelupUsers')||'{}');
-}catch(error){
-return {};
+ try{return JSON.parse(localStorage.getItem('levelupUsers')||'{}')}
+ catch(e){return {}}
 }
-}
-
 function saveUsers(users){
-localStorage.setItem('levelupUsers',JSON.stringify(users));
+ localStorage.setItem('levelupUsers',JSON.stringify(users));
+}
+function getCurrent(){
+ const email=localStorage.getItem('levelupCurrent');
+ const users=getUsers();
+ return {email,users,user:users[email]};
 }
 
+/* REGISTRATION AND LOGIN */
 function register(){
-const name=document.getElementById('regName').value.trim();
-const email=document.getElementById('regEmail').value.trim().toLowerCase();
-const password=document.getElementById('regPassword').value;
+ const name=document.getElementById('regName').value.trim();
+ const email=document.getElementById('regEmail').value.trim().toLowerCase();
+ const password=document.getElementById('regPassword').value;
 
-if(!name||!email||password.length<8){
-alert('Enter your name, email and a password of at least 8 characters.');
-return;
-}
+ if(!name||!email||!password){
+  alert('Please complete all fields.');
+  return;
+ }
+ if(password.length<8){
+  alert('Password must be at least 8 characters.');
+  return;
+ }
+ const users=getUsers();
+ if(users[email]){
+  alert('This account already exists. Please log in.');
+  return;
+ }
 
-const users=getUsers();
-
-if(users[email]){
-alert('Account already exists. Please log in.');
-return;
-}
-
-users[email]={name:name,password:password,profile:null,xp:0};
-saveUsers(users);
-localStorage.setItem('levelupCurrent',email);
-show('assessment');
+ users[email]={
+  name,password,xp:0,profile:null,quests:{},achievements:[]
+ };
+ saveUsers(users);
+ localStorage.setItem('levelupCurrent',email);
+ selectedCharacter='male';
+ show('assessment');
 }
 
 function login(){
-const email=document.getElementById('loginEmail').value.trim().toLowerCase();
-const password=document.getElementById('loginPassword').value;
-const users=getUsers();
+ const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+ const password=document.getElementById('loginPassword').value;
+ const users=getUsers();
 
-if(!email||!password){
-alert('Please enter your email and password.');
-return;
+ if(!email||!password){
+  alert('Enter your email and password.');
+  return;
+ }
+ if(!users[email]||users[email].password!==password){
+  alert('Account not found or password incorrect.');
+  return;
+ }
+
+ if(!users[email].quests)users[email].quests={};
+ if(!users[email].achievements)users[email].achievements=[];
+ if(users[email].xp===undefined)users[email].xp=0;
+
+ localStorage.setItem('levelupCurrent',email);
+ saveUsers(users);
+
+ if(users[email].profile){
+  loadDashboard();
+  show('dashboard');
+ }else{
+  show('assessment');
+ }
 }
 
-if(!users[email]||users[email].password!==password){
-alert('Account not found or password incorrect. Please check your details or create an account.');
-return;
+/* CHARACTER SELECTION */
+let selectedCharacter='male';
+
+function selectCharacter(type){
+ selectedCharacter=type;
+ document.getElementById('maleChoice').classList.toggle('selected',type==='male');
+ document.getElementById('femaleChoice').classList.toggle('selected',type==='female');
 }
 
-localStorage.setItem('levelupCurrent',email);
-
-if(users[email].profile){
-loadDashboard();
-show('dashboard');
-}else{
-show('assessment');
-}
-}
-
-function currentUser(){
-const email=localStorage.getItem('levelupCurrent');
-const users=getUsers();
-return {email:email,users:users,user:users[email]};
+function changeCharacter(type){
+ const {users,user}=getCurrent();
+ if(!user||!user.profile)return;
+ user.profile.character=type;
+ saveUsers(users);
+ loadDashboard();
+ renderSettings();
 }
 
+function applyCharacter(type){
+ const female=type==='female';
+ document.getElementById('maleHair').classList.toggle('hidden',female);
+ document.getElementById('femaleHair').classList.toggle('hidden',!female);
+ document.getElementById('characterName').textContent=female?'FEMALE HUNTER':'MALE HUNTER';
+ document.getElementById('settingsMale').classList.toggle('selected',!female);
+ document.getElementById('settingsFemale').classList.toggle('selected',female);
+}
+
+/* INITIAL ASSESSMENT */
 function finishAssessment(){
-const age=Number(document.getElementById('age').value);
-const height=Number(document.getElementById('height').value);
-const weight=Number(document.getElementById('weight').value);
-
-if(!age||!height||!weight||age<16||age>100||height<100||height>250||weight<25||weight>350){
-alert('Please enter valid details.');
-return;
-}
-
-const {email,users,user}=currentUser();
-if(!user){
-alert('Your session was not found. Please log in again.');
-show('welcome');
-return;
-}
-
-user.profile={
-age:age,
-height:height,
-startingWeight:weight,
-currentWeight:weight,
-weightHistory:[{weight:weight,date:new Date().toLocaleDateString()}],
-build:document.getElementById('build').value,
-experience:document.getElementById('experience').value,
-goal:document.getElementById('goal').value
-};
-
-saveUsers(users);
-loadDashboard();
-show('dashboard');
-}
-
-function updateWeight(){
-const weight=Number(document.getElementById('newWeight').value);
-
-if(!weight||weight<25||weight>350){
-alert('Enter a valid weight in kg.');
-return;
-}
-
-const {users,user}=currentUser();
-
-if(!user||!user.profile){
-alert('Please log in again.');
-return;
-}
-
-user.profile.currentWeight=weight;
-user.profile.weightHistory.push({
-weight:weight,
-date:new Date().toLocaleDateString()
-});
-
-saveUsers(users);
-document.getElementById('newWeight').value='';
-loadDashboard();
-}
-
-function completeQuest(button,amount){
-if(button.disabled)return;
-
-const {users,user}=currentUser();
-if(!user)return;
-
-user.xp+=amount;
-saveUsers(users);
-button.disabled=true;
-button.textContent='QUEST COMPLETED';
-loadDashboard();
-}
-
-function loadDashboard(){
-const {user}=currentUser();
-
-if(!user||!user.profile)return;
-
-const p=user.profile;
-const level=Math.floor(user.xp/100)+1;
-const stage=level>=10?3:level>=5?2:1;
-
-const buildWidth=p.build==='slim'?0.92:p.build==='strong'?1.08:1;
-const weightRatio=p.currentWeight/p.startingWeight;
-const shape=Math.max(.82,Math.min(1.18,buildWidth*Math.pow(weightRatio,.45)));
-const heightScale=Math.max(.94,Math.min(1.06,p.height/170));
-
-document.getElementById('welcomePlayer').textContent='WELCOME, '+user.name.toUpperCase();
-document.getElementById('level').textContent='LEVEL '+String(level).padStart(2,'0');
-document.getElementById('xp').textContent=(user.xp%100)+' / 100 XP';
-document.getElementById('xpbar').style.width=(user.xp%100)+'%';
-
-document.getElementById('rank').textContent=
-level>=20?'S-RANK':level>=10?'A-RANK':level>=5?'B-RANK':level>=3?'D-RANK':'E-RANK';
-
-document.getElementById('avatarHeight').textContent=p.height+' cm';
-document.getElementById('avatarWeight').textContent=p.currentWeight+' kg';
-document.getElementById('startWeight').textContent=p.startingWeight+' kg';
-
-document.getElementById('bodyShape').setAttribute(
-'transform','translate(100 0) scale('+shape+' '+heightScale+') translate(-100 0)'
-);
-
-document.getElementById('avatarStage').textContent=
-'STAGE '+stage+' — '+(stage===1?'AWAKENED':stage===2?'EVOLVED':'ASCENDED');
-
-document.getElementById('avatarDescription').textContent=
-stage===1?'Your journey has begun.':
-stage===2?'Your dedication unlocks a new aura.':
-'A powerful new evolution has been unlocked.';
-
-document.getElementById('auraRing').setAttribute('rx',65+(stage-1)*8);
-
-const history=p.weightHistory.slice(-5).reverse();
-
-document.getElementById('weightHistory').innerHTML=
-'<p class="label">RECENT WEIGHT RECORDS</p>'+
-history.map(h=>'<div class="weight-row"><span>'+h.date+
-'</span><b>'+h.weight+' kg</b></div>').join('');
-}
-
-function logout(){
-localStorage.removeItem('levelupCurrent');
-show('welcome');
-}
-</script>
-
-</body>
-</html>
+ const age=Number(document.get
