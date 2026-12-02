@@ -228,10 +228,22 @@ localStorage.setItem('levelupCurrent',email);
 show('assessment');
 }
 function login(){
-let email=loginEmail.value.trim().toLowerCase();
-let users=getUsers();
-if(!users[email]||users[email].password!==loginPassword.value){
-alert('Account not found or password incorrect.');return;
+  let email = document.getElementById('loginEmail').value.trim().toLowerCase();
+  let password = document.getElementById('loginPassword').value;
+  let users = getUsers();
+
+  if(!users[email] || users[email].password !== password){
+    alert('Account not found or password incorrect.');
+    return;
+  }
+
+  localStorage.setItem('levelupCurrent', email);
+
+  if(users[email].profile){
+    loadDashboard();
+    show('dashboard');
+  } else {
+    show('assessment');
 }
 localStorage.setItem('levelupCurrent',email);
 if(users[email].profile){loadDashboard();show('dashboard');}
