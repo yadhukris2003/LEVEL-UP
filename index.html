@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LEVEL UP | Player System</title>
+
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#050912;color:#edf7ff;font-family:Arial,sans-serif}
@@ -32,6 +33,7 @@ button:disabled{opacity:.5}
 .notice{font-size:11px;color:#829bb1}
 </style>
 </head>
+
 <body>
 <main>
 
@@ -98,7 +100,6 @@ button:disabled{opacity:.5}
 </section>
 
 <section id="dashboard" class="hidden">
-<row></row>
 <h1>LEVEL UP</h1>
 <p id="welcomePlayer"></p>
 
@@ -129,28 +130,20 @@ button:disabled{opacity:.5}
 </defs>
 <ellipse class="aura" cx="100" cy="145" rx="83" ry="135" fill="url(#auraGradient)"/>
 <ellipse id="auraRing" class="aura" cx="100" cy="148" rx="65" ry="120" fill="none" stroke="#37baff" stroke-width="1.5" opacity=".65"/>
-<g id="bodyShape" transform="translate(100 0) scale(1 1) translate(-100 0)">
-<!-- Legs -->
+<g id="bodyShape">
 <path d="M78 190 L73 275 L94 275 L100 202 Z" fill="#101e31" stroke="#397db0"/>
 <path d="M102 202 L107 275 L128 275 L122 190 Z" fill="#101e31" stroke="#397db0"/>
-<!-- Shoes -->
 <path d="M72 270 L95 270 L99 284 L67 284 Z" fill="#172e48"/>
 <path d="M106 270 L129 270 L134 284 L102 284 Z" fill="#172e48"/>
-<!-- Arms -->
 <path d="M76 103 Q57 115 55 165 L64 194 L76 188 L81 144 Z" fill="url(#skin)" stroke="#bd8d79"/>
 <path d="M124 103 Q143 115 145 165 L136 194 L124 188 L119 144 Z" fill="url(#skin)" stroke="#bd8d79"/>
-<!-- Shirt -->
 <path d="M78 91 L122 91 L138 115 L125 193 L75 193 L62 115 Z" fill="url(#clothes)" stroke="#4ba9e4" stroke-width="1.5"/>
 <path d="M89 96 L100 116 L111 96" fill="none" stroke="#78d9ff" stroke-width="2"/>
 <path d="M100 116 L100 183" stroke="#315c7d" stroke-width="1"/>
-<!-- Neck -->
 <path d="M89 75 L111 75 L111 101 L89 101 Z" fill="url(#skin)"/>
-<!-- Face -->
 <ellipse cx="100" cy="52" rx="25" ry="31" fill="url(#skin)"/>
-<!-- Hair -->
 <path d="M75 52 Q70 12 100 15 Q135 10 127 54 L119 38 L110 29 L105 47 L96 30 L88 48 L80 62 Z" fill="#101a29" stroke="#243f5a"/>
 <path d="M78 49 Q87 38 95 45 M105 44 Q114 36 122 47" stroke="#101a29" stroke-width="6" fill="none"/>
-<!-- Eyes -->
 <path d="M85 53 L96 54 M105 54 L116 53" stroke="#182b42" stroke-width="3"/>
 <path d="M91 64 Q100 69 109 64" stroke="#9c655e" fill="none"/>
 </g>
@@ -198,8 +191,10 @@ button:disabled{opacity:.5}
 <button onclick="completeQuest(this,10)">COMPLETE +10 XP</button>
 </div>
 </div>
+
 <button class="secondary" onclick="logout()">LOG OUT</button>
 </section>
+
 </main>
 
 <script>
@@ -207,125 +202,198 @@ function show(id){
 document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
 document.getElementById(id).classList.remove('hidden');
 }
+
 function getUsers(){
+try{
 return JSON.parse(localStorage.getItem('levelupUsers')||'{}');
+}catch(error){
+return {};
 }
+}
+
 function saveUsers(users){
 localStorage.setItem('levelupUsers',JSON.stringify(users));
 }
+
 function register(){
-let name=regName.value.trim();
-let email=regEmail.value.trim().toLowerCase();
-let password=regPassword.value;
+const name=document.getElementById('regName').value.trim();
+const email=document.getElementById('regEmail').value.trim().toLowerCase();
+const password=document.getElementById('regPassword').value;
+
 if(!name||!email||password.length<8){
-alert('Enter your name, email and a password of at least 8 characters.');return;
+alert('Enter your name, email and a password of at least 8 characters.');
+return;
 }
-let users=getUsers();
-if(users[email]){alert('Account already exists. Please log in.');return;}
-users[email]={name,password,profile:null,xp:0};
+
+const users=getUsers();
+
+if(users[email]){
+alert('Account already exists. Please log in.');
+return;
+}
+
+users[email]={name:name,password:password,profile:null,xp:0};
 saveUsers(users);
 localStorage.setItem('levelupCurrent',email);
 show('assessment');
 }
+
 function login(){
-  let email = document.getElementById('loginEmail').value.trim().toLowerCase();
-  let password = document.getElementById('loginPassword').value;
-  let users = getUsers();
+const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+const password=document.getElementById('loginPassword').value;
+const users=getUsers();
 
-  if(!users[email] || users[email].password !== password){
-    alert('Account not found or password incorrect.');
-    return;
-  }
-
-  localStorage.setItem('levelupCurrent', email);
-
-  if(users[email].profile){
-    loadDashboard();
-    show('dashboard');
-  } else {
-    show('assessment');
+if(!email||!password){
+alert('Please enter your email and password.');
+return;
 }
+
+if(!users[email]||users[email].password!==password){
+alert('Account not found or password incorrect. Please check your details or create an account.');
+return;
+}
+
 localStorage.setItem('levelupCurrent',email);
-if(users[email].profile){loadDashboard();show('dashboard');}
-else show('assessment');
+
+if(users[email].profile){
+loadDashboard();
+show('dashboard');
+}else{
+show('assessment');
 }
+}
+
 function currentUser(){
-let email=localStorage.getItem('levelupCurrent');
-let users=getUsers();
-return {email,users,user:users[email]};
+const email=localStorage.getItem('levelupCurrent');
+const users=getUsers();
+return {email:email,users:users,user:users[email]};
 }
+
 function finishAssessment(){
-let age=Number(document.getElementById('age').value);
-let height=Number(document.getElementById('height').value);
-let weight=Number(document.getElementById('weight').value);
+const age=Number(document.getElementById('age').value);
+const height=Number(document.getElementById('height').value);
+const weight=Number(document.getElementById('weight').value);
+
 if(!age||!height||!weight||age<16||age>100||height<100||height>250||weight<25||weight>350){
-alert('Please enter valid details.');return;
+alert('Please enter valid details.');
+return;
 }
-let {email,users,user}=currentUser();
-if(!user)return;
+
+const {email,users,user}=currentUser();
+if(!user){
+alert('Your session was not found. Please log in again.');
+show('welcome');
+return;
+}
+
 user.profile={
-age,height,startingWeight:weight,currentWeight:weight,
-weightHistory:[{weight,date:new Date().toLocaleDateString()}],
+age:age,
+height:height,
+startingWeight:weight,
+currentWeight:weight,
+weightHistory:[{weight:weight,date:new Date().toLocaleDateString()}],
 build:document.getElementById('build').value,
 experience:document.getElementById('experience').value,
 goal:document.getElementById('goal').value
 };
+
 saveUsers(users);
 loadDashboard();
 show('dashboard');
 }
+
 function updateWeight(){
-let weight=Number(document.getElementById('newWeight').value);
+const weight=Number(document.getElementById('newWeight').value);
+
 if(!weight||weight<25||weight>350){
-alert('Enter a valid weight in kg.');return;
+alert('Enter a valid weight in kg.');
+return;
 }
-let {email,users,user}=currentUser();
-if(!user||!user.profile)return;
+
+const {users,user}=currentUser();
+
+if(!user||!user.profile){
+alert('Please log in again.');
+return;
+}
+
 user.profile.currentWeight=weight;
-user.profile.weightHistory.push({weight,date:new Date().toLocaleDateString()});
+user.profile.weightHistory.push({
+weight:weight,
+date:new Date().toLocaleDateString()
+});
+
 saveUsers(users);
 document.getElementById('newWeight').value='';
 loadDashboard();
 }
+
 function completeQuest(button,amount){
 if(button.disabled)return;
-let {email,users,user}=currentUser();
+
+const {users,user}=currentUser();
 if(!user)return;
+
 user.xp+=amount;
 saveUsers(users);
 button.disabled=true;
 button.textContent='QUEST COMPLETED';
 loadDashboard();
 }
+
 function loadDashboard(){
-let {user}=currentUser();
+const {user}=currentUser();
+
 if(!user||!user.profile)return;
-let p=user.profile;
-let level=Math.floor(user.xp/100)+1;
-let stage=level>=10?3:level>=5?2:1;
-let buildWidth=p.build==='slim'?0.92:p.build==='strong'?1.08:1;
-let weightRatio=p.currentWeight/p.startingWeight;
-let shape= Math.max(.82,Math.min(1.18,buildWidth*Math.pow(weightRatio,.45)));
-let heightScale=Math.max(.94,Math.min(1.06,p.height/170));
+
+const p=user.profile;
+const level=Math.floor(user.xp/100)+1;
+const stage=level>=10?3:level>=5?2:1;
+
+const buildWidth=p.build==='slim'?0.92:p.build==='strong'?1.08:1;
+const weightRatio=p.currentWeight/p.startingWeight;
+const shape=Math.max(.82,Math.min(1.18,buildWidth*Math.pow(weightRatio,.45)));
+const heightScale=Math.max(.94,Math.min(1.06,p.height/170));
+
 document.getElementById('welcomePlayer').textContent='WELCOME, '+user.name.toUpperCase();
 document.getElementById('level').textContent='LEVEL '+String(level).padStart(2,'0');
 document.getElementById('xp').textContent=(user.xp%100)+' / 100 XP';
 document.getElementById('xpbar').style.width=(user.xp%100)+'%';
-document.getElementById('rank').textContent=level>=20?'S-RANK':level>=10?'A-RANK':level>=5?'B-RANK':level>=3?'D-RANK':'E-RANK';
+
+document.getElementById('rank').textContent=
+level>=20?'S-RANK':level>=10?'A-RANK':level>=5?'B-RANK':level>=3?'D-RANK':'E-RANK';
+
 document.getElementById('avatarHeight').textContent=p.height+' cm';
 document.getElementById('avatarWeight').textContent=p.currentWeight+' kg';
 document.getElementById('startWeight').textContent=p.startingWeight+' kg';
-document.getElementById('bodyShape').setAttribute('transform','translate(100 0) scale('+shape+' '+heightScale+') translate(-100 0)');
-document.getElementById('avatarStage').textContent='STAGE '+stage+' — '+(stage===1?'AWAKENED':stage===2?'EVOLVED':'ASCENDED');
-document.getElementById('avatarDescription').textContent=stage===1?'Your journey has begun.':stage===2?'Your dedication unlocks a new aura.':'A powerful new evolution has been unlocked.';
+
+document.getElementById('bodyShape').setAttribute(
+'transform','translate(100 0) scale('+shape+' '+heightScale+') translate(-100 0)'
+);
+
+document.getElementById('avatarStage').textContent=
+'STAGE '+stage+' — '+(stage===1?'AWAKENED':stage===2?'EVOLVED':'ASCENDED');
+
+document.getElementById('avatarDescription').textContent=
+stage===1?'Your journey has begun.':
+stage===2?'Your dedication unlocks a new aura.':
+'A powerful new evolution has been unlocked.';
+
 document.getElementById('auraRing').setAttribute('rx',65+(stage-1)*8);
-let history=p.weightHistory.slice(-5).reverse();
-document.getElementById('weightHistory').innerHTML='<p class="label">RECENT WEIGHT RECORDS</p>'+history.map(h=>'<div class="weight-row"><span>'+h.date+'</span><b>'+h.weight+' kg</b></div>').join('');
+
+const history=p.weightHistory.slice(-5).reverse();
+
+document.getElementById('weightHistory').innerHTML=
+'<p class="label">RECENT WEIGHT RECORDS</p>'+
+history.map(h=>'<div class="weight-row"><span>'+h.date+
+'</span><b>'+h.weight+' kg</b></div>').join('');
 }
+
 function logout(){
 localStorage.removeItem('levelupCurrent');
 show('welcome');
 }
 </script>
+
 </body>
 </html>
